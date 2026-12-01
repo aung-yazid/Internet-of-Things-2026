@@ -1,0 +1,93 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: #1e293b;
+}
+
+h1 { font-size: 1.3rem; margin: 0; }
+h2 { font-size: 1.05rem; margin-top: 0; }
+h3 { font-size: 0.95rem; }
+
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+
+.panel {
+  background: #1e293b;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.koneksi { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Dua kolom di layar lebar, satu kolom di layar sempit */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+/* Rasio 4:3 sesuai QVGA 320x240 */
+.layar {
+  aspect-ratio: 4 / 3;
+  background: #020617;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.layar img { width: 100%; height: 100%; object-fit: contain; }
+
+input {
+  padding: 9px;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: inherit;
+}
+
+button, .tombol {
+  display: inline-block;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:disabled { background: #475569; cursor: not-allowed; }
+
+.badge { padding: 5px 12px; border-radius: 20px; font-size: 0.85rem; }
+.on  { background: #166534; }
+.off { background: #991b1b; }
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+dl div { background: #0f172a; padding: 10px; border-radius: 8px; }
+dt { font-size: 0.8rem; color: #94a3b8; }
+dd { margin: 4px 0 0; font-size: 1.15rem; }
+
+#log { font-size: 0.85rem; max-height: 150px; overflow-y: auto; }

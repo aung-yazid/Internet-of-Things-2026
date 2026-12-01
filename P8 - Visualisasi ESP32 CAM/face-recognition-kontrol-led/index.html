@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard ESP32-S3-CAM</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Dashboard ESP32-S3-CAM</h1>
+    <span id="status" class="badge off">Belum terhubung</span>
+  </header>
+
+  <main>
+    <section class="panel koneksi">
+      <label for="ip">Alamat IP ESP32</label>
+      <input id="ip" type="text" placeholder="contoh: 192.168.1.10">
+      <button id="btnHubungkan">Hubungkan</button>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Live Streaming</h2>
+        <div class="layar">
+          <img id="stream" alt="" crossorigin="anonymous" hidden>
+          <p id="infoStream">Stream belum dimulai</p>
+        </div>
+        <button id="btnStream" disabled>Mulai Stream</button>
+      </section>
+
+      <section class="panel">
+        <h2>Hasil Capture</h2>
+        <div class="layar">
+          <img id="foto" alt="Hasil capture" hidden>
+          <p id="infoFoto">Belum ada foto</p>
+        </div>
+        <button id="btnCapture" disabled>Capture</button>
+        <a id="unduh" class="tombol" hidden>Simpan Foto</a>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Deteksi &amp; Pengenalan Wajah</h2>
+      <div class="layar">
+        <canvas id="kanvasWajah" width="320" height="240" hidden></canvas>
+        <p id="infoWajah">Deteksi belum dimulai</p>
+      </div>
+      <div class="baris-form">
+        <button id="btnDeteksi" disabled>Mulai Deteksi</button>
+        <button id="btnKenali" disabled>Mulai Pengenalan</button>
+      </div>
+      <div class="baris-form">
+        <label for="ambang">Ambang jarak: <b id="nilaiAmbang">0.50</b></label>
+        <input id="ambang" type="range" min="0.30" max="0.70" step="0.01" value="0.50">
+      </div>
+      <p id="statusKenal" class="status-kenal kenal-kosong">Pengenalan belum dimulai</p>
+      <p id="detailKenal" class="catatan">Jarak kecil = mirip. Wajah dikenal jika jarak terbaik &le; ambang.</p>
+      <dl>
+        <div><dt>Wajah terdeteksi</dt><dd id="wJumlah">-</dd></div>
+        <div><dt>Waktu deteksi</dt><dd id="wWaktu">-</dd></div>
+        <div><dt>Kecepatan (fps)</dt><dd id="wFps">-</dd></div>
+        <div><dt>Backend</dt><dd id="wBackend">-</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2>Registrasi Wajah <small id="jumlahTerdaftar">(0 terdaftar)</small></h2>
+      <p class="catatan">
+        Yang disimpan hanya nama/kode dan <em>descriptor</em> (128 angka) di browser komputer ini.
+        Foto tidak disimpan. Descriptor tetap data biometrik, jadi perlakukan sebagai data pribadi.
+      </p>
+      <div class="baris-form">
+        <label for="namaWajah">Nama / kode</label>
+        <input id="namaWajah" type="text" maxlength="40" placeholder="mis. MHS-01">
+      </div>
+      <label class="persetujuan">
+        <input id="setuju" type="checkbox">
+        Peserta sudah diberi penjelasan dan menyetujui wajahnya didaftarkan. Data disimpan lokal dan bisa dihapus kapan saja.
+      </label>
+      <div class="baris-form">
+        <button id="btnDaftar" disabled>Daftarkan (ambil 5 sampel)</button>
+      </div>
+      <p id="statusDaftar" class="catatan">Hubungkan dan mulai stream terlebih dahulu.</p>
+
+      <h3>Wajah terdaftar</h3>
+      <ul id="daftarWajah"></ul>
+      <p id="kosongDaftar" class="catatan">Belum ada wajah terdaftar.</p>
+      <div class="baris-form">
+        <button id="btnEkspor">Ekspor JSON</button>
+        <button id="btnImpor">Impor JSON</button>
+        <button id="btnHapusSemua" class="bahaya">Hapus semua</button>
+        <input id="berkasImpor" type="file" accept="application/json,.json" hidden>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Kontrol LED</h2>
+      <div class="kontrol-led">
+        <span id="statusLed" class="badge led-mati">LED: -</span>
+        <button id="btnLedOn" disabled>LED ON</button>
+        <button id="btnLedOff" disabled>LED OFF</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Akses Otomatis LED</h2>
+      <p class="catatan">
+        Wajah terdaftar = LED ON. Tidak dikenal atau tidak ada wajah = LED OFF.
+        Perintah ke ESP32 dikirim hanya saat status berubah. Tombol LED manual dinonaktifkan selama mode ini aktif.
+      </p>
+      <div class="baris-form">
+        <button id="btnAkses" disabled>Aktifkan Akses Otomatis</button>
+      </div>
+      <p id="statusAkses" class="status-kenal kenal-kosong">Akses otomatis nonaktif</p>
+      <div class="baris-form">
+        <label for="kebijakan">Jika ada beberapa wajah:</label>
+        <select id="kebijakan">
+          <option value="semua">LED ON hanya jika SEMUA wajah dikenal (lebih aman)</option>
+          <option value="ada">LED ON jika ADA satu wajah dikenal</option>
+        </select>
+      </div>
+      <div class="baris-form">
+        <label for="jedaMati">Tahan sebelum LED OFF: <b id="nilaiJeda">1.5</b> detik</label>
+        <input id="jedaMati" type="range" min="0" max="5" step="0.5" value="1.5">
+      </div>
+      <dl>
+        <div><dt>Perintah LED terkirim</dt><dd id="mPerintah">0</dd></div>
+        <div><dt>Alasan perubahan terakhir</dt><dd id="mAlasan">-</dd></div>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2>Monitoring</h2>
+      <dl>
+        <div><dt>Resolusi</dt><dd id="mResolusi">-</dd></div>
+        <div><dt>Jumlah foto</dt><dd id="mJumlah">0</dd></div>
+        <div><dt>Ukuran foto</dt><dd id="mUkuran">-</dd></div>
+        <div><dt>Waktu capture</dt><dd id="mWaktu">-</dd></div>
+        <div><dt>Status LED</dt><dd id="mLed">-</dd></div>
+      </dl>
+      <h3>Log aktivitas</h3>
+      <ul id="log"></ul>
+    </section>
+  </main>
+
+  <script src="lib/face-api.js"></script>
+  <script src="script.js"></script>
+  <script src="wajah.js"></script>
+  <script src="registrasi.js"></script>
+  <script src="pengenalan.js"></script>
+  <script src="akses.js"></script>
+</body>
+</html>
