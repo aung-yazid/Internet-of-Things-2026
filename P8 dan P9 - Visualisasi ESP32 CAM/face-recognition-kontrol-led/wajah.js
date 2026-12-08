@@ -1,9 +1,3 @@
-// Memakai face-api.js (fork @vladmandic) dengan model Tiny Face Detector.
-// Semua proses terjadi di browser; tidak ada gambar yang dikirim keluar atau disimpan.
-
-// Sumber gambar untuk dideteksi:
-//   "stream"  = ambil dari tampilan stream (tidak menambah beban ESP32)
-//   "capture" = ambil foto dari /capture berulang-ulang (cadangan jika "stream" kena CORS)
 const SUMBER_FRAME = "stream";
 
 const UKURAN_INPUT = 224; // kelipatan 32: 160, 224, 320 ... (besar = akurat tapi lambat)

@@ -1,7 +1,3 @@
-// Prinsip: perintah ke ESP32 hanya dikirim jika TARGET LED berbeda dari kondisi LED yang
-// dilaporkan ESP32. Jadi status yang sama berulang kali tidak menghasilkan perintah baru.
-// Aman-gagal: jika frame hilang, pengenalan berhenti, atau mode dimatikan, LED dimatikan.
-
 const TANPA_FRAME_MS = 2000; // frame hilang selama ini -> LED dimatikan segera
 const ULANG_KIRIM_MS = 2000; // jeda mengulang perintah yang gagal
 const MAKS_GAGAL = 5; // berhenti mengulang setelah sekian kali gagal berturut-turut
@@ -198,8 +194,6 @@ $("jedaMati").addEventListener("input", () => {
   $("nilaiJeda").textContent = parseFloat($("jedaMati").value).toFixed(1);
 });
 
-// Upaya terbaik: jika tab ditutup saat LED ON, minta ESP32 mematikan LED.
-// Tidak dijamin berhasil. Perlindungan sesungguhnya butuh pengaman di firmware.
 window.addEventListener("pagehide", () => {
   if (aksesAktif && ledTerkonfirmasi === 1 && host) {
     fetch(`http://${host}/api/led?state=0`, { keepalive: true }).catch(
