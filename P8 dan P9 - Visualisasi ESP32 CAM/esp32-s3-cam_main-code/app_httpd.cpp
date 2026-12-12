@@ -672,8 +672,6 @@ static esp_err_t index_handler(httpd_req_t *req) {
   }
 }
 
-// ===================== TAHAP 6: LED EKSTERNAL =====================
-// Pin sudah diuji dengan sketch blink (Tahap 6A).
 #define LED_EKSTERNAL_PIN 2
 static int led_ekstern_state = 0;  // 0 = OFF, 1 = ON
 
@@ -707,10 +705,8 @@ static esp_err_t led_ekstern_handler(httpd_req_t *req) {
   snprintf(out, sizeof(out), "{\"led\":%d}", led_ekstern_state);
   return httpd_resp_sendstr(req, out);
 }
-// =================== AKHIR TAHAP 6 (handler) ===================
 
 void startCameraServer() {
-  // Tahap 6: siapkan pin LED eksternal, mati saat boot
   pinMode(LED_EKSTERNAL_PIN, OUTPUT);
   digitalWrite(LED_EKSTERNAL_PIN, LOW);
 
@@ -860,7 +856,6 @@ void startCameraServer() {
 #endif
   };
 
-  // Tahap 6: URI untuk LED eksternal
   httpd_uri_t led_uri = {
     .uri = "/api/led",
     .method = HTTP_GET,
@@ -889,7 +884,7 @@ void startCameraServer() {
     httpd_register_uri_handler(camera_httpd, &greg_uri);
     httpd_register_uri_handler(camera_httpd, &pll_uri);
     httpd_register_uri_handler(camera_httpd, &win_uri);
-    httpd_register_uri_handler(camera_httpd, &led_uri);  // Tahap 6
+    httpd_register_uri_handler(camera_httpd, &led_uri);  
   }
 
   config.server_port += 1;
